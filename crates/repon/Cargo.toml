@@ -26,7 +26,7 @@ targets = ["x86_64-unknown-linux-gnu", "aarch64-apple-darwin"]
 # smallvec, thiserror) adds nothing this crate does not already need or a smaller
 # hand-rolled parser would not eventually grow into. Pinned exactly, matching this crate's
 # stated preference for a deliberate upgrade over a silent one.
-ansi-to-tui = "=8.0.1"
+ansi-to-tui = "=9.0.0"
 clap = { version = "4.6.6", features = ["derive"] }
 color-eyre = "0.6.5"
 crossbeam-channel.workspace = true
