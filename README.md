@@ -2,19 +2,13 @@
 
 Repon is short for 'Repo-N', where N stands in for many. It is a terminal UI for seeing and acting across many git repositories at once.
 
-## What it is
+Run `repon` in a directory and it lists every git repository it finds underneath, with each one's branch, how far it is ahead or behind, and whether it has uncommitted changes. You can filter and sort the list, select several repositories, and run a command across all of them in one go.
 
-Repon owns the outer loop: the combined state of many Repos, and acting on many of them in one gesture. The inner loop, staging, committing, diffing and rebasing inside one Repo, belongs to [lazygit](https://github.com/jesseduffield/lazygit) or your editor, and Repon hands off to them rather than reimplementing what they already do. Repon complements lazygit rather than replacing it.
+Staging, committing, diffing and rebasing inside one repository stay with [lazygit](https://github.com/jesseduffield/lazygit) or your editor. Repon opens them in the repository under the cursor and comes back to the list afterwards, so it works alongside lazygit rather than replacing it.
 
 ## Status
 
 Alpha, and published to every channel below. The keybindings, `config.toml` and the Filter language have settled enough to be worth learning.
-
-Repon discovers Repos, Worktrees and Submodules under the roots a Set names, and refreshes their state in a cancellable background generation. The list filters live against a total, three-valued Filter language, where an unsettled cell answers neither a term nor its negation, and orders itself on any column the table carries. Configured or typed Actions fan out across a Selection as PTY-backed child processes, each step in a session of its own and optionally through an interactive shell, so the aliases and functions in your rc file resolve; the detail pane shows each step's output as it runs. A Launcher hands off to lazygit, an editor or a shell in the Repo under the cursor and restores the terminal on return. `ignore` hides a Repo and shows it again, managing the `[[repo]]` entries Repon owns, `sync` fast-forwards a Selection to its tracked upstream, and `delete` removes working trees permanently, each behind a confirm gate. Themes correct the terminal's own palette, degrading to a vetted ASCII glyph set when a font lacks the full one.
-
-The periodic fetch and the fast-forward-only auto-update it can carry run whenever `config.toml` turns them on. `repon config`, `repon sets` and `repon status` answer from the command line without starting the interface. Unix-only, deliberately.
-
-Every channel below is wired to one tag: [docs/spec/releasing.md](docs/spec/releasing.md).
 
 ## Installing
 
@@ -40,7 +34,36 @@ cargo install --git https://github.com/paulchiu/repon --locked repon
 
 That needs a Rust toolchain and takes about a minute. If your git configuration rewrites GitHub HTTPS URLs to SSH, cargo's own git client cannot authenticate against it; prefix the command with `CARGO_NET_GIT_FETCH_WITH_CLI=true` to fetch through the git CLI instead.
 
-What each channel is and what feeds it is [docs/spec/releasing.md](docs/spec/releasing.md).
+Every channel is fed by one tag. [docs/spec/releasing.md](docs/spec/releasing.md) describes each channel and what feeds it.
+
+## Using it
+
+`repon` opens the interface on the current directory. With no configuration, that directory is the only place it looks. Press `?` for the list of keys.
+
+- `/` filters the list as you type. A plain word matches repository names, and terms can be combined and negated. A repository whose state hasn't been read yet matches neither a term nor its negation, so filtering for unmerged branches won't include repositories Repon hasn't checked.
+- `Space` selects a row, `v` starts a range and `a` selects everything listed. `o` opens the sort menu.
+- `!` opens the Launcher palette, which hands off to lazygit, an editor or a shell in the repository under the cursor. The terminal is restored when you come back.
+- `;` opens the Action palette, which runs a configured command, or one you type, across the Selection. Each step runs in its own session, optionally through an interactive shell so aliases and functions from your rc file work, and the detail pane shows each step's output as it runs.
+- `m` opens the management operations: `ignore` hides a repository (and shows it again), keeping the `[[repo]]` entries Repon owns; `sync` fast-forwards the Selection to its tracked upstream; `delete` removes working trees permanently. Each one asks for confirmation first.
+
+Repository state is refreshed in the background, and a refresh can be cancelled. Linked worktrees appear under the repository they belong to, and submodules stay hidden until you ask for them. A value that isn't known yet is left blank rather than shown as zero.
+
+## Configuration
+
+Configuration lives in `~/.config/repon/config.toml`. It is optional, and adds named Sets (which directories to look in and what to leave out), Launchers and Actions.
+
+```sh
+repon config            # print the resolved config paths
+repon config --example  # print an annotated example config
+repon sets              # list declared Sets with their roots and match counts
+repon status            # print the table as JSON without opening the interface
+```
+
+If `config.toml` turns them on, Repon fetches periodically and can fast-forward repositories that are behind, as long as the fast-forward is clean.
+
+Themes adjust the terminal's own palette, and Repon falls back to a checked ASCII glyph set when the font can't draw the full one.
+
+[docs/spec/config.md](docs/spec/config.md) covers every config key, and [docs/spec/keybindings.md](docs/spec/keybindings.md) the full key map.
 
 ## Building
 
